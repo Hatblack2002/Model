@@ -21,22 +21,31 @@ jobs:
         run: |
           curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ln -s "$HOME/.local/share/baku/current/skills/baku" "$HOME/.config-baku-skill"
+          mkdir -p "$HOME/.config/opencode/skills"
+          ln -s "$HOME/.local/share/baku/current/skills/baku" "$HOME/.config/opencode/skills/baku"
 
-      - name: Verify Baku
+      - name: Verify Baku editor
         run: |
           ba --version
-          ba guide run
+          ba describe script.run --full
+          ba describe session.open --full
+          ba describe export.glb --full
+          ba guide
 
       - name: Generate model with Baku
         shell: bash
         run: |
-          mkdir -p baku-assets/build-output
-          ba --session humanoid script - < baku-assets/character-base/build_character.js
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/baku-assets/build-output"
+          ba --session humanoid session.info
+          ba --session humanoid script - --root "$GITHUB_WORKSPACE" < baku-assets/character-base/build_character.js
 
       - name: Check generated files
         run: |
           test -s baku-assets/build-output/character_base.blend
           test -s baku-assets/build-output/character_base.glb
+          file baku-assets/build-output/character_base.blend baku-assets/build-output/character_base.glb
 
       - uses: actions/upload-artifact@v4
         with:
