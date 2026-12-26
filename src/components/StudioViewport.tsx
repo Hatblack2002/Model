@@ -17,6 +17,7 @@ interface StudioViewportProps {
   wireframe: boolean;
   activeClip: string;
   playing: boolean;
+  modelUrl: string;
   onLoaded: (stats: AssetStats) => void;
   onError: (msg: string) => void;
 }
@@ -61,6 +62,7 @@ export function StudioViewport({
   wireframe,
   activeClip,
   playing,
+  modelUrl,
   onLoaded,
   onError,
 }: StudioViewportProps) {
@@ -406,7 +408,7 @@ export function StudioViewport({
     // Load the real Baku-exported GLB asset
     const loader = new GLTFLoader();
     loader.load(
-      '/assets/helios_m4.glb',
+      modelUrl,
       (gltf) => {
         if (disposed) return;
         loadedRoot = gltf.scene;
@@ -447,6 +449,21 @@ export function StudioViewport({
         const size = box.getSize(new THREE.Vector3());
         loadedRoot.position.y -= box.min.y;
         scene.add(loadedRoot);
+
+        // Frame every imported GLB automatically instead of assuming HELIOS dimensions.
+        const center = box.getCenter(new THREE.Vector3());
+        center.y -= box.min.y;
+        controls.target.copy(center);
+        const fitDistance = Math.max(size.x, size.y, size.z) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.25;
+        camera.position.set(
+          center.x + fitDistance * 0.72,
+          center.y + fitDistance * 0.38,
+          center.z + fitDistance
+        );
+        camera.near = Math.max(0.01, fitDistance / 100);
+        camera.far = Math.max(40, fitDistance * 20);
+        camera.updateProjectionMatrix();
+        controls.update();
 
         // Bind embedded glTF animations
         if (gltf.animations.length > 0) {
@@ -535,7 +552,7 @@ export function StudioViewport({
       }
       sceneApiRef.current = null;
     };
-  }, []);
+  }, [modelUrl]);
 
   useEffect(() => {
     sceneApiRef.current?.triggerCamera(cameraPreset);
