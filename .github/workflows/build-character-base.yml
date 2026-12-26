@@ -1,0 +1,37 @@
+name: Build humanoid character base
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/character-base
+    paths:
+      - "baku-assets/character-base/**"
+      - ".github/workflows/build-character-base.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Generate Blender and GLB assets
+        run: |
+          blender --background --factory-startup --python baku-assets/character-base/build_character.py
+
+      - name: Upload generated assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: humanoid-character-base
+          path: baku-assets/build-output/
+          if-no-files-found: error
+          retention-days: 14
