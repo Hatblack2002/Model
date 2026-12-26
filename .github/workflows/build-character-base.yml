@@ -7,6 +7,7 @@ on:
     paths:
       - "baku-assets/character-base/**"
       - ".github/workflows/build-character-base.yml"
+      - "src/**"
 
 permissions:
   contents: read
@@ -16,6 +17,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify viewer build
+        run: |
+          npm ci
+          npm run lint
+          npm run build
 
       - name: Install Baku
         run: |
