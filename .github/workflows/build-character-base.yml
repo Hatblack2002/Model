@@ -1,4 +1,4 @@
-name: Build humanoid character base
+name: Build character with Baku
 
 on:
   workflow_dispatch:
@@ -14,24 +14,40 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install Baku
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
+          curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.baku/bin" >> "$GITHUB_PATH"
+          find "$HOME/.local/share/baku" -type f -name ba -perm -u+x -print 2>/dev/null | head -1
 
-      - name: Generate Blender and GLB assets
+      - name: Verify Baku
+        shell: bash
         run: |
-          blender --background --factory-startup --python baku-assets/character-base/build_character.py
+          command -v ba
+          ba --version
+          ba guide run
 
-      - name: Upload generated assets
+      - name: Generate model with Baku
+        shell: bash
+        run: |
+          mkdir -p baku-assets/build-output
+          ba run baku-assets/character-base/build_character.blood \
+            --preset workbench \
+            --device CPU \
+            --render baku-assets/build-output/character_preview.png \
+            --out baku-assets/build-output/character_base.glb
+
+      - name: Upload Baku outputs
         uses: actions/upload-artifact@v4
         with:
-          name: humanoid-character-base
+          name: baku-character-base
           path: baku-assets/build-output/
           if-no-files-found: error
           retention-days: 14
