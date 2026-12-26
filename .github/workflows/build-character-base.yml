@@ -1,4 +1,4 @@
-name: Build character with Baku
+name: Build professional humanoid GLB with Baku
 
 on:
   workflow_dispatch:
@@ -21,7 +21,6 @@ jobs:
         run: |
           curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          ln -s "$HOME/.local/share/baku/current/skills/baku" "$HOME/.config-baku-skill"
           mkdir -p "$HOME/.config/opencode/skills"
           ln -s "$HOME/.local/share/baku/current/skills/baku" "$HOME/.config/opencode/skills/baku"
 
@@ -29,11 +28,9 @@ jobs:
         run: |
           ba --version
           ba describe script.run --full
-          ba describe session.open --full
           ba describe export.glb --full
-          ba guide
 
-      - name: Generate model with Baku
+      - name: Generate character with Baku
         shell: bash
         run: |
           set -euo pipefail
@@ -41,15 +38,36 @@ jobs:
           ba --session humanoid session.info
           ba --session humanoid script - --root "$GITHUB_WORKSPACE" < baku-assets/character-base/build_character.js
 
-      - name: Check generated files
+      - name: Validate GLB structure and rig
         run: |
-          test -s baku-assets/build-output/character_base.blend
-          test -s baku-assets/build-output/character_base.glb
-          file baku-assets/build-output/character_base.blend baku-assets/build-output/character_base.glb
+          set -euo pipefail
+          python - <<'PY'
+          import json, pathlib, struct
+          path = pathlib.Path("baku-assets/build-output/character_base.glb")
+          data = path.read_bytes()
+          assert len(data) > 20, "GLB is empty or truncated"
+          magic, version, total = struct.unpack_from("<III", data, 0)
+          assert magic == 0x46546C67 and version == 2, "Invalid GLB 2.0 header"
+          assert total == len(data), "GLB length header mismatch"
+          chunk_len, chunk_type = struct.unpack_from("<II", data, 12)
+          assert chunk_type == 0x4E4F534A, "Missing GLB JSON chunk"
+          doc = json.loads(data[20:20+chunk_len].decode("utf-8"))
+          meshes = doc.get("meshes", [])
+          nodes = doc.get("nodes", [])
+          skins = doc.get("skins", [])
+          materials = doc.get("materials", [])
+          assert len(meshes) >= 4, f"Expected body and facial meshes, got {len(meshes)}"
+          assert len(nodes) >= 20, f"Expected full humanoid hierarchy, got {len(nodes)} nodes"
+          assert len(skins) >= 1, "No exported skeleton skin found"
+          assert len(skins[0].get("joints", [])) >= 20, "Skeleton joint hierarchy is incomplete"
+          assert len(materials) >= 3, "Expected skin and eye materials"
+          print(f"GLB OK: {len(meshes)} meshes, {len(nodes)} nodes, {len(skins[0]['joints'])} joints, {len(materials)} materials, {len(data)} bytes")
+          PY
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload the only deliverable — GLB
+        uses: actions/upload-artifact@v4
         with:
-          name: baku-character-base
-          path: baku-assets/build-output/
+          name: character-base-glb
+          path: baku-assets/build-output/character_base.glb
           if-no-files-found: error
           retention-days: 14
