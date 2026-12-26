@@ -1,0 +1,6 @@
+{
+  "name": "HELIOS-M4 Studio",
+  "description": "Visor de estudio PBR e inspector técnico del asset 3D HELIOS-M4 generado con Baku y Psychoscript.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
