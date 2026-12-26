@@ -195,9 +195,10 @@ rig.show_in_front = true;
 rig.display_type = 'WIRE';
 
 // Automatic skin weights for the body; keep eye meshes rigidly attached to head.
-C.view_layer.objects.active = body;
+bpy.ops.object.select_all({ action: 'DESELECT' });
 body.select_set(true);
 rig.select_set(true);
+C.view_layer.objects.active = rig;
 bpy.ops.object.parent_set({ type: 'ARMATURE_AUTO' });
 for (const o of D.objects) {
   if (o.name.startsWith('Eye_')) {
