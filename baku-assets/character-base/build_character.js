@@ -110,16 +110,9 @@ meshObj['front_axis'] = '-Y';
 meshObj['status'] = 'unrigged_first_pass';
 meshObj['notes'] = 'No clothing, armor, weapons, hair, or accessories. Add armature and validate proportions before production use.';
 
-// Save native scene and export a GLB preview.
-const outDir = '/app/applet/baku-assets/character-base';
-bpy.ops.wm.save_as_mainfile({ filepath: outDir + '/character_base.blend' });
-bpy.ops.export_scene.gltf({
-  filepath: outDir + '/character_base.glb',
-  export_format: 'GLB',
-  export_apply: true,
-  export_texcoords: true,
-  export_normals: true,
-  export_materials: 'EXPORT',
-});
+// Save native scene and export through Baku's supported API.
+const outDir = 'baku-assets/build-output';
+await ba.session.save({ path: outDir + '/character_base.blend' });
+await ba.export.glb({ path: outDir + '/character_base.glb' });
 
 console.log('Character base generated: Humanoid_Body; approx. 1.78 m; unrigged first pass.');
