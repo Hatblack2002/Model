@@ -1,28 +1,29 @@
-# Character Base — Baku asset
+# Character Base — Professional humanoid GLB
 
-This folder is a separate work area for the game's first modular humanoid body. It does not replace or modify HELIOS-M4.
+Independent game-character asset work area. HELIOS-M4 is not modified.
 
-## Current generator
+## Deliverable
 
-- `build_character.js`: procedural Blender/Baku generator.
-- Creates one fused, smooth humanoid body mesh at approximately 1.78 m.
-- Neutral standing pose; front faces -Y; Z-up; metric units.
-- No clothing, armor, weapons, hair, flag, national symbols, or accessories.
-- Adds a simple matte skin material and an initial UV unwrap.
-- Exports `character_base.blend` and `character_base.glb` when run in the configured Baku/Blender environment.
+- **One downloadable format: GLB 2.0** at `baku-assets/build-output/character_base.glb`.
+- The GitHub Actions artifact contains only that GLB.
+- No BLEND or source files are included in the downloadable artifact.
 
-## Important status
+## Character specification
 
-The generator has been committed, but it has **not** been executed in Baku or Blender from this repository session. Therefore the .blend/.glb exports do not exist yet and the mesh has not passed visual, topology, deformation, or game-engine QA.
+- Unclothed anatomical foundation; no armor, clothes, hair, weapons, accessories, flags, or symbols.
+- Approximate human height: 1.78 m; metric, Z-up, front facing -Y.
+- Refined continuous body surface with torso, shoulder, arm, forearm, hand/finger, pelvis, thigh, calf and foot forms.
+- Facial volumes and separate eye components.
+- Humanoid deformation skeleton with torso, head, arms, fingers, legs and feet.
+- Skin and eye materials, UV unwrap, smooth shading.
+- Intended for modular equipment and clothing to be added as separate game assets.
 
-This is a first-pass fused body blockout, not a production-ready rigged character. Next steps after execution:
+## Automated quality gate
 
-1. Inspect front, side, back, and three-quarter renders.
-2. Refine anatomy, hands, feet, face, and proportions.
-3. Create an armature and skin weights; test shoulder, elbow, hip, and knee deformation.
-4. Validate UVs, normals, scale, and GLB import in the game's runtime.
-5. Keep equipment as separate modular assets attached to named body sockets.
+The Baku workflow checks the GLB 2.0 binary header and embedded JSON, verifies mesh/node/material presence, and requires an exported skin with a full joint hierarchy before publishing the artifact.
 
-## Run
+A successful export and structural check do not replace visual review, deformation testing, retopology review, or import testing in the target game engine. Those checks must be completed before calling the asset production-final.
 
-Run `build_character.js` using the same Baku/Blender JavaScript workflow used for `baku-assets/helios-m4/build_helios.js`. Ensure the output directory `/app/applet/baku-assets/character-base` exists in that execution environment before running, since the script writes its native and GLB outputs there.
+## Build
+
+The GitHub Actions workflow on `feature/character-base` runs the generator through Baku/Blender and publishes only `character_base.glb`.
