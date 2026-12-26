@@ -227,7 +227,6 @@ rig['skeleton_type'] = 'humanoid';
 rig['deformation_rig'] = true;
 
 // Ensure the scene exports only the character and its skeleton.
-C.scene.render.engine = 'BLENDER_EEVEE_NEXT';
 C.scene['asset_name'] = 'Character Base';
 C.scene['export_format'] = 'glb';
 await ba.export.glb({ path: OUT });
