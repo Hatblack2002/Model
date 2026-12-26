@@ -3,8 +3,7 @@ name: Build character with Baku
 on:
   workflow_dispatch:
   push:
-    branches:
-      - feature/character-base
+    branches: [feature/character-base]
     paths:
       - "baku-assets/character-base/**"
       - ".github/workflows/build-character-base.yml"
@@ -16,21 +15,15 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Install Baku
-        shell: bash
         run: |
           curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          echo "$HOME/.baku/bin" >> "$GITHUB_PATH"
-          find "$HOME/.local/share/baku" -type f -name ba -perm -u+x -print 2>/dev/null | head -1
 
       - name: Verify Baku
-        shell: bash
         run: |
-          command -v ba
           ba --version
           ba guide run
 
@@ -38,14 +31,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p baku-assets/build-output
-          ba run baku-assets/character-base/build_character.blood \
-            --preset workbench \
-            --device CPU \
-            --render baku-assets/build-output/character_preview.png \
-            --out baku-assets/build-output/character_base.glb
+          ba --session humanoid script - < baku-assets/character-base/build_character.js
 
-      - name: Upload Baku outputs
-        uses: actions/upload-artifact@v4
+      - name: Check generated files
+        run: |
+          test -s baku-assets/build-output/character_base.blend
+          test -s baku-assets/build-output/character_base.glb
+
+      - uses: actions/upload-artifact@v4
         with:
           name: baku-character-base
           path: baku-assets/build-output/
