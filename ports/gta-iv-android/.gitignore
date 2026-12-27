@@ -1,0 +1,28 @@
+# Local proprietary game inputs and generated assets — never commit these.
+**/private/
+**/*.iso
+**/*.xex
+**/*.xcp
+**/*.xbe
+**/*.gpd
+**/*.sav
+**/*.xvd
+**/title-update*
+**/TU*.bin
+
+# Native build output and local Android packages.
+upstream/build/
+upstream/out/
+upstream/.gradle/
+upstream/third_party/
+upstream/third_party/turnip/
+*.apk
+*.aab
+*.aab
+*.so
+*.dylib
+*.dll
+*.obj
+*.o
+*.a
+*.lib
