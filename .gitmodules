@@ -1,0 +1,3 @@
+[submodule "ports/gta-iv-android/upstream"]
+	path = ports/gta-iv-android/upstream
+	url = https://github.com/Jauidev/LibertyDroid.git
