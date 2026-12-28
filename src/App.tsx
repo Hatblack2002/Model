@@ -15,6 +15,7 @@ import {
   Sun,
   Moon,
   Box,
+  Upload,
 } from 'lucide-react';
 import { StudioViewport } from './components/StudioViewport';
 import { CyclesGalleryModal } from './components/CyclesGalleryModal';
@@ -36,8 +37,16 @@ export default function App() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [stats, setStats] = useState<AssetStats | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [modelUrl, setModelUrl] = useState('/assets/helios_m4.glb');
+  const [modelName, setModelName] = useState('HELIOS-M4');
 
   const isLight = lighting === 'studio';
+
+  useEffect(() => {
+    return () => {
+      if (modelUrl.startsWith('blob:')) URL.revokeObjectURL(modelUrl);
+    };
+  }, [modelUrl]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -82,6 +91,7 @@ export default function App() {
         wireframe={wireframe}
         activeClip={activeClip}
         playing={playing}
+        modelUrl={modelUrl}
         onLoaded={setStats}
         onError={setLoadError}
       />
@@ -108,7 +118,7 @@ export default function App() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 py-4">
         <div className="pointer-events-auto min-w-0">
           <h1 className="text-base font-semibold tracking-tight whitespace-nowrap">
-            HELIOS-M4
+            {modelName}
           </h1>
           <div
             className={`mt-0.5 flex flex-wrap items-center gap-x-2 text-xs tabular-nums ${mutedTextCls}`}
@@ -132,6 +142,29 @@ export default function App() {
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+          <label
+            className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${surfaceCls} hover:opacity-90`}
+            title="Importar un archivo GLB local"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span>Importar GLB</span>
+            <input
+              type="file"
+              accept=".glb,model/gltf-binary"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (!file) return;
+                const nextUrl = URL.createObjectURL(file);
+                setModelUrl(nextUrl);
+                setModelName(file.name.replace(/\\.glb$/i, ''));
+                setStats(null);
+                setLoadError(null);
+                setPlaying(false);
+                event.currentTarget.value = '';
+              }}
+            />
+          </label>
           <button
             type="button"
             onClick={() => setGalleryOpen(true)}
